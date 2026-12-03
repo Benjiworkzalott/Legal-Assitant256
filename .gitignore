@@ -1,3 +1,6 @@
 # Environments
 .venv/
 .ruff_cache/
+.env
+data/
+__pycache__/
