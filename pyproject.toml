@@ -1,5 +1,5 @@
 [project]
-name = "legal-assitant256"
+name = "legal-assistant256"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
@@ -41,3 +41,4 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["src", "tests"]

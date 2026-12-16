@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     llm_api_key: SecretStr = SecretStr("ollama")  # ignored by Ollama
     llm_model: str  # required
     llm_timeout_s: float = 60.0
+    llm_reasoning_effort: str | None = None  # "low" for gpt-oss; None for providers that reject it
 
 
 @lru_cache

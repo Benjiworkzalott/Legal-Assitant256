@@ -1,0 +1,20 @@
+{"query": "Un employeur peut-il me licencier pendant un arrêt maladie ?", "intent": "ask"}
+{"query": "Quel est le délai de prescription pour une dette entre particuliers ?", "intent": "ask"}
+{"query": "Ai-je le droit de sous-louer mon appartement ?", "intent": "ask"}
+{"query": "Dans quel délai le dépôt de garantie doit-il être restitué ?", "intent": "ask"}
+{"query": "Aide-moi à écrire une lettre de démission.", "intent": "draft"}
+{"query": "Rédige une demande de remboursement pour un colis jamais livré.", "intent": "draft"}
+{"query": "Génère un préavis pour quitter mon logement vide.", "intent": "draft"}
+{"query": "Je voudrais un courrier pour contester une facture d'électricité.", "intent": "draft", "hard": true}
+{"query": "Peux-tu vérifier si ce bail contient des clauses illégales ?", "intent": "analyze"}
+{"query": "Voici mon contrat de prestation, quelles sont les dates clés ?", "intent": "analyze"}
+{"query": "Relis ce contrat d'assurance avant que je signe.", "intent": "analyze"}
+{"query": "J'ai joint mon CDD, la période d'essai est-elle normale ?", "intent": "analyze", "hard": true}
+{"query": "Je ne sais pas quoi faire pour mon bail.", "intent": "clarify"}
+{"query": "Il y a un problème avec ma commande.", "intent": "clarify"}
+{"query": "Mon assurance fait des histoires.", "intent": "clarify"}
+{"query": "J'ai besoin d'un conseil sur mon contrat.", "intent": "clarify", "hard": true}
+{"query": "Comment contester une amende en Belgique ?", "intent": "out_of_scope", "hard": true}
+{"query": "Explique-moi la photosynthèse.", "intent": "out_of_scope"}
+{"query": "Traduis cette phrase en anglais.", "intent": "out_of_scope"}
+{"query": "Quel est le meilleur smartphone en 2026 ?", "intent": "out_of_scope"}

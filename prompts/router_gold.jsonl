@@ -1,0 +1,43 @@
+{"query": "Quel est le délai de préavis pour résilier un bail d'habitation ?", "intent": "ask"}
+{"query": "Mon employeur peut-il refuser mes congés payés ?", "intent": "ask"}
+{"query": "Quelle est la durée légale de la garantie de conformité pour un achat neuf ?", "intent": "ask"}
+{"query": "Un propriétaire peut-il augmenter le loyer en cours de bail ?", "intent": "ask"}
+{"query": "Combien de temps ai-je pour me rétracter après un achat en ligne ?", "intent": "ask"}
+{"query": "Quelle est la différence entre résiliation et résolution d'un contrat ?", "intent": "ask"}
+{"query": "Que dit le code civil sur le dépôt de garantie ?", "intent": "ask"}
+{"query": "Est-ce légal de filmer ses salariés sur leur lieu de travail ?", "intent": "ask"}
+{"query": "Dans quels cas un CDD peut-il être requalifié en CDI ?", "intent": "ask"}
+{"query": "Rédige une lettre de mise en demeure pour un produit défectueux.", "intent": "draft"}
+{"query": "Aide-moi à préparer mon courrier de congé pour quitter mon appartement.", "intent": "draft"}
+{"query": "Je voudrais écrire une lettre pour demander le remboursement d'un vol annulé.", "intent": "draft"}
+{"query": "Peux-tu me générer un préavis de résiliation de bail meublé ?", "intent": "draft"}
+{"query": "Prépare une lettre pour contester un abonnement que je n'arrive pas à résilier.", "intent": "draft"}
+{"query": "J'ai besoin d'un modèle de lettre pour me rétracter d'un achat en ligne.", "intent": "draft", "hard": true}
+{"query": "Je dois réclamer mon dépôt de garantie à mon propriétaire par courrier recommandé, tu peux le rédiger ?", "intent": "draft", "hard": true}
+{"query": "Écris-moi une mise en demeure pour mon locataire qui ne paie plus son loyer.", "intent": "draft"}
+{"query": "Peux-tu relire mon contrat de travail ci-joint ?", "intent": "analyze"}
+{"query": "Voici mon bail, y a-t-il des clauses abusives ?", "intent": "analyze"}
+{"query": "Analyse ce contrat de prestation de services et dis-moi ce qui est inhabituel.", "intent": "analyze"}
+{"query": "J'ai téléversé mes CGV, peux-tu en extraire les dates et les montants ?", "intent": "analyze"}
+{"query": "Vérifie ce contrat de location avant que je le signe.", "intent": "analyze"}
+{"query": "Regarde le PDF joint : la clause de non-concurrence est-elle valable ?", "intent": "analyze", "hard": true}
+{"query": "Passe en revue les conditions générales de l'assurance que je t'envoie.", "intent": "analyze"}
+{"query": "Quelles sont les parties et la durée du contrat que je viens de téléverser ?", "intent": "analyze"}
+{"query": "J'ai un problème avec mon propriétaire.", "intent": "clarify", "hard": true}
+{"query": "On m'a fait signer un truc, c'est légal ?", "intent": "clarify"}
+{"query": "Aide-moi avec mon dossier.", "intent": "clarify"}
+{"query": "J'ai reçu un courrier de l'administration, que dois-je faire ?", "intent": "clarify"}
+{"query": "Mon patron m'embête.", "intent": "clarify"}
+{"query": "J'ai un litige.", "intent": "clarify"}
+{"query": "Est-ce que j'ai le droit ?", "intent": "clarify"}
+{"query": "Je suis en conflit avec mon voisin.", "intent": "clarify", "hard": true}
+{"query": "Je veux connaître mes droits.", "intent": "clarify"}
+{"query": "Quelle est la meilleure pizza à Toulouse ?", "intent": "out_of_scope"}
+{"query": "What is the notice period for a lease in Germany?", "intent": "out_of_scope"}
+{"query": "Écris-moi un script Python pour trier une liste.", "intent": "out_of_scope"}
+{"query": "Quel temps fera-t-il demain ?", "intent": "out_of_scope"}
+{"query": "Quelles sont les règles du divorce au Québec ?", "intent": "out_of_scope", "hard": true}
+{"query": "Raconte-moi une blague.", "intent": "out_of_scope"}
+{"query": "Comment fonctionne le droit du travail en Espagne ?", "intent": "out_of_scope"}
+{"query": "Donne-moi une recette de crêpes.", "intent": "out_of_scope"}
+{"query": "Qui a gagné le match hier soir ?", "intent": "out_of_scope"}
