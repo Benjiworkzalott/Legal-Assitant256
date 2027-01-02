@@ -1,7 +1,7 @@
 [project]
 name = "legal-assistant256"
 version = "0.1.0"
-description = "Add your description here"
+description = "Source-grounded French legal information assistant"
 readme = "README.md"
 authors = [
     { name = "Benjiworkzalott", email = "benjaminthompson1404@gmail.com" }
@@ -10,13 +10,10 @@ requires-python = ">=3.12"
 dependencies = [
     "numpy>=2.5.5",
     "openai>=3.60.0",
-    "pgvector>=0.5.1",
-    "psycopg[binary]>=3.3.10",
+    "pydantic>=2.14.4",
     "pydantic-settings>=2.16.3",
+    "streamlit>=1.69.0",
 ]
-
-[project.scripts]
-legal-assitant256 = "legal_assitant256:main"
 
 [build-system]
 requires = ["uv_build>=0.13.10,<0.14.0"]
@@ -28,10 +25,6 @@ dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.6",
 ]
-
-[tool.hatch.build.targets.wheel]
-packages = ["src/legal_assistant"]
-
 
 [tool.ruff]
 line-length = 100

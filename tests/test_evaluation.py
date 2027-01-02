@@ -18,7 +18,7 @@ from evaluation.run import (
 from legal_assistant256.RAG.ask import AskResponse
 from legal_assistant256.RAG.chunk import chunk_article
 from legal_assistant256.RAG.parse import Article
-from legal_assistant256.RAG.retrieve import HybridRetriever
+from legal_assistant256.RAG.retrieve import DenseRetriever
 from legal_assistant256.settings import Settings
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -70,7 +70,7 @@ def test_gold_source_validation_rejects_article_number_mismatch():
         text="Le professionnel informe le consommateur.",
     )
     chunk = chunk_article(article)[0]
-    retriever = HybridRetriever(
+    retriever = DenseRetriever(
         [chunk],
         np.array([[1.0, 0.0]]),
         encode_query=lambda _: np.array([1.0, 0.0]),
@@ -112,9 +112,9 @@ def test_retrieval_evaluation_ranks_gold_at_article_level():
         ),
     ]
     chunks = [chunk_article(article)[0] for article in articles]
-    retriever = HybridRetriever(
+    retriever = DenseRetriever(
         chunks,
-        np.array([[1.0, 0.0], [1.0, 0.0]]),
+        np.array([[0.0, 1.0], [1.0, 0.0]]),
         encode_query=lambda _: np.array([1.0, 0.0]),
         min_similarity=0.1,
     )
@@ -134,6 +134,43 @@ def test_retrieval_evaluation_ranks_gold_at_article_level():
     assert bm25_metrics["aggregate"]["recall@1"] == 1.0
 
 
+def test_retrieval_evaluation_uses_each_gold_rows_code_title():
+    article = Article(
+        id="LEGIARTI-CIVIL",
+        num="1240",
+        code_title="Code civil",
+        code_id="LEGITEXT-CIVIL",
+        path=["Livre III"],
+        state="VIGUEUR",
+        valid_from=date(2020, 1, 1),
+        valid_to=None,
+        text=(
+            "Tout fait quelconque de l'homme, qui cause un dommage à autrui, oblige celui par "
+            "la faute duquel il est arrivé à le réparer."
+        ),
+    )
+    chunk = chunk_article(article)[0]
+    retriever = DenseRetriever(
+        [chunk],
+        np.array([[1.0, 0.0]]),
+        encode_query=lambda _: np.array([1.0, 0.0]),
+    )
+    row = GoldQuestion(
+        id="civil-1240",
+        question="Quand une faute oblige-t-elle son auteur à réparer le dommage ?",
+        article_num="1240",
+        expected_article_ids=["LEGIARTI-CIVIL"],
+        code_id="LEGITEXT-CIVIL",
+        code_title="Code civil",
+    )
+
+    report = evaluate_retrieval([row], retriever)
+
+    assert report["aggregate"]["recall@1"] == 1.0
+    with pytest.raises(ValueError, match="does not belong"):
+        validate_gold_sources([row.model_copy(update={"code_title": "Code pénal"})], [chunk])
+
+
 def test_answer_quality_runner_records_local_judge_scores(monkeypatch):
     article = Article(
         id="LEGIARTI123",
@@ -147,7 +184,7 @@ def test_answer_quality_runner_records_local_judge_scores(monkeypatch):
         text="Le professionnel informe le consommateur.",
     )
     chunk = chunk_article(article)[0]
-    retriever = HybridRetriever(
+    retriever = DenseRetriever(
         [chunk],
         np.array([[1.0, 0.0]]),
         encode_query=lambda _: np.array([1.0, 0.0]),

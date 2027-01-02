@@ -16,7 +16,7 @@ from legal_assistant256.RAG.chunk import Chunk
 from legal_assistant256.RAG.retrieve import (
     DEFAULT_EMBEDDING_MODEL,
     BM25Index,
-    HybridRetriever,
+    DenseRetriever,
     load_chunks,
     load_retriever,
 )
@@ -28,8 +28,8 @@ GOLD_PATH = ROOT / "evaluation" / "gold_retrieval.jsonl"
 ROUTER_PATH = ROOT / "prompts" / "router_test.jsonl"
 ROUTER_PROMPT_PATH = ROOT / "prompts" / "router.md"
 JUDGE_PROMPT_PATH = ROOT / "evaluation" / "quality_judge.md"
-CHUNKS_PATH = ROOT / "data" / "processed" / "chunks.jsonl"
-INDEX_PATH = ROOT / "data" / "processed" / "consommation_vectors.npz"
+CHUNKS_PATH = ROOT / "data" / "processed" / "all_codes_chunks.jsonl"
+INDEX_PATH = ROOT / "data" / "processed" / "all_codes_vectors.npz"
 RESULTS_PATH = ROOT / "evaluation" / "runs.jsonl"
 TOP_K_VALUES = (1, 3, 5, 10)
 
@@ -39,6 +39,8 @@ class GoldQuestion(BaseModel):
     question: str = Field(min_length=1)
     article_num: str
     expected_article_ids: list[str] = Field(min_length=1)
+    code_id: str | None = None
+    code_title: str = "Code de la consommation"
 
 
 class QualityJudgement(BaseModel):
@@ -65,9 +67,11 @@ def load_gold(path: Path = GOLD_PATH) -> list[GoldQuestion]:
 def validate_gold_sources(rows: Sequence[GoldQuestion], chunks: Sequence[Chunk]) -> None:
     article_numbers: dict[str, set[str]] = {}
     article_validity: dict[str, list[bool]] = {}
+    article_codes: dict[str, set[str]] = {}
     today = date.today()
     for chunk in chunks:
         article_numbers.setdefault(chunk.article_id, set()).add(chunk.num)
+        article_codes.setdefault(chunk.article_id, set()).add(chunk.code_title)
         article_validity.setdefault(chunk.article_id, []).append(
             chunk.valid_from <= today and (chunk.valid_to is None or chunk.valid_to >= today)
         )
@@ -81,11 +85,13 @@ def validate_gold_sources(rows: Sequence[GoldQuestion], chunks: Sequence[Chunk])
                 raise ValueError(
                     f"{row.id} article number {row.article_num} does not match {article_id}"
                 )
+            if row.code_title not in article_codes[article_id]:
+                raise ValueError(f"{row.id} expected article does not belong to {row.code_title}")
             if not any(article_validity[article_id]):
                 raise ValueError(f"{row.id} refers to an article not in force today: {article_id}")
 
 
-def evaluate_retrieval(rows: Sequence[GoldQuestion], retriever: HybridRetriever) -> dict:
+def evaluate_retrieval(rows: Sequence[GoldQuestion], retriever: DenseRetriever) -> dict:
 
     validate_gold_sources(rows, retriever.chunks)
     retrieved: list[list[str]] = []
@@ -93,7 +99,7 @@ def evaluate_retrieval(rows: Sequence[GoldQuestion], retriever: HybridRetriever)
         hits = retriever.retrieve(
             row.question,
             top_k=len(retriever.chunks),
-            code_title="Code de la consommation",
+            code_title=row.code_title,
             as_of=date.today(),
         )
         article_ids = list(dict.fromkeys(hit.chunk.article_id for hit in hits))
@@ -110,7 +116,7 @@ def evaluate_bm25_retrieval(rows: Sequence[GoldQuestion], chunks: Sequence[Chunk
         eligible = [
             index
             for index, chunk in enumerate(chunks)
-            if chunk.code_title == "Code de la consommation"
+            if chunk.code_title == row.code_title
             and chunk.valid_from <= today
             and (chunk.valid_to is None or chunk.valid_to >= today)
         ]
@@ -206,7 +212,7 @@ def _quality_candidates(
 
 def evaluate_answer_quality(
     rows: Sequence[GoldQuestion],
-    retriever: HybridRetriever,
+    retriever: DenseRetriever,
     client: OpenAI,
     judge_model: str,
     settings: Settings,
@@ -231,6 +237,7 @@ def evaluate_answer_quality(
             client=client,
             settings=settings,
             top_k=5,
+            code_title=row.code_title,
             as_of=date.today(),
         )
         if not response.sources:
@@ -314,13 +321,8 @@ def main() -> None:
     embedding_base_url = (
         args.embedding_base_url or settings.embedding_base_url or settings.llm_base_url
     )
-    uses_chat_endpoint = args.embedding_base_url is None and settings.embedding_base_url is None
     embedding_api_key = (
-        settings.embedding_api_key.get_secret_value()
-        if settings.embedding_api_key
-        else settings.llm_api_key.get_secret_value()
-        if uses_chat_endpoint
-        else None
+        settings.embedding_api_key.get_secret_value() if settings.embedding_api_key else None
     )
     timestamp = datetime.now(UTC)
     run_id = timestamp.strftime("%Y%m%dT%H%M%SZ") + f"-{args.mode}"
@@ -335,7 +337,7 @@ def main() -> None:
             "retrieval_strategy": (
                 "BM25 k1=1.5 b=0.75"
                 if args.mode == "bm25"
-                else "BM25+dense RRF"
+                else "BGE-M3 dense-only cosine"
                 if args.mode in ("all", "retrieval")
                 else None
             ),

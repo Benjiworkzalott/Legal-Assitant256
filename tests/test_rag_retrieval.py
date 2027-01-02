@@ -6,7 +6,7 @@ import pytest
 from legal_assistant256.RAG.chunk import chunk_article
 from legal_assistant256.RAG.parse import Article
 from legal_assistant256.RAG.retrieve import (
-    HybridRetriever,
+    DenseRetriever,
     _load_cached_vectors,
     _save_cached_vectors,
 )
@@ -35,12 +35,12 @@ def make_chunk(
     return chunk_article(article)[0]
 
 
-def test_hybrid_ranking_uses_lexical_match_when_dense_scores_tie():
+def test_dense_ranking_ignores_lexical_match_when_dense_scores_tie():
     chunks = [
         make_chunk("LEGIARTI1", "L111-1", "Règles générales de livraison."),
         make_chunk("LEGIARTI2", "L221-18", "Délai de rétractation de quatorze jours."),
     ]
-    retriever = HybridRetriever(
+    retriever = DenseRetriever(
         chunks,
         np.array([[1.0, 0.0], [1.0, 0.0]]),
         encode_query=lambda _: np.array([1.0, 0.0]),
@@ -48,8 +48,8 @@ def test_hybrid_ranking_uses_lexical_match_when_dense_scores_tie():
 
     (hit,) = retriever.retrieve("rétractation", top_k=1)
 
-    assert hit.chunk.article_id == "LEGIARTI2"
-    assert hit.citation == "Code de la consommation, art. L221-18"
+    assert hit.chunk.article_id == "LEGIARTI1"
+    assert hit.citation == "Code de la consommation, art. L111-1"
 
 
 def test_retrieval_filters_by_code_and_effective_date():
@@ -74,7 +74,7 @@ def test_retrieval_filters_by_code_and_effective_date():
             valid_from=date(2025, 1, 1),
         ),
     ]
-    retriever = HybridRetriever(
+    retriever = DenseRetriever(
         chunks,
         np.tile([1.0, 0.0], (len(chunks), 1)),
         encode_query=lambda _: np.array([1.0, 0.0]),
@@ -90,9 +90,33 @@ def test_retrieval_filters_by_code_and_effective_date():
     assert [hit.chunk.article_id for hit in hits] == ["LEGIARTI1"]
 
 
+def test_retrieval_searches_all_indexed_codes_when_code_filter_is_omitted():
+    chunks = [
+        make_chunk("LEGIARTI1", "L111-1", "Règles générales de livraison."),
+        make_chunk(
+            "LEGIARTI2",
+            "L221-18",
+            "Délai de rétractation.",
+            code_title="Code civil",
+        ),
+    ]
+    retriever = DenseRetriever(
+        chunks,
+        np.tile([1.0, 0.0], (len(chunks), 1)),
+        encode_query=lambda _: np.array([1.0, 0.0]),
+    )
+
+    hits = retriever.retrieve("rétractation")
+
+    assert {hit.chunk.code_title for hit in hits} == {
+        "Code de la consommation",
+        "Code civil",
+    }
+
+
 def test_retrieval_abstains_below_the_similarity_threshold():
     chunk = make_chunk("LEGIARTI1", "L221-18", "Délai de rétractation.")
-    retriever = HybridRetriever(
+    retriever = DenseRetriever(
         [chunk],
         np.array([[1.0, 0.0]]),
         encode_query=lambda _: np.array([0.0, 1.0]),
@@ -104,7 +128,7 @@ def test_retrieval_abstains_below_the_similarity_threshold():
 
 def test_invalid_query_and_embedding_dimensions_are_rejected():
     chunk = make_chunk("LEGIARTI1", "L221-18", "Délai de rétractation.")
-    retriever = HybridRetriever(
+    retriever = DenseRetriever(
         [chunk],
         np.array([[1.0, 0.0]]),
         encode_query=lambda _: np.array([1.0]),

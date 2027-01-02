@@ -6,7 +6,7 @@ import pytest
 from legal_assistant256.RAG import ask
 from legal_assistant256.RAG.chunk import chunk_article
 from legal_assistant256.RAG.parse import Article
-from legal_assistant256.RAG.retrieve import HybridRetriever
+from legal_assistant256.RAG.retrieve import DenseRetriever
 from legal_assistant256.settings import Settings
 
 
@@ -23,7 +23,7 @@ def build_retriever(query_vector=(1.0, 0.0)):
         text="Le consommateur dispose d'un délai de quatorze jours.",
     )
     chunk = chunk_article(article)[0]
-    return HybridRetriever(
+    return DenseRetriever(
         [chunk],
         np.array([[1.0, 0.0]]),
         encode_query=lambda _: np.asarray(query_vector),

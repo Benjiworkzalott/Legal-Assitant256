@@ -4,17 +4,27 @@ from pathlib import Path
 
 from ..settings import get_settings
 from .ask import DISCLAIMER, NO_SOURCE_MESSAGE, ask_question
-from .retrieve import DEFAULT_EMBEDDING_MODEL, load_retriever
+from .code_router import load_code_router
+from .retrieve import DEFAULT_EMBEDDING_MODEL
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Ask the Code de la consommation")
+    parser = argparse.ArgumentParser(description="Search indexed in-force French legal codes")
     parser.add_argument("--question", required=True)
-    parser.add_argument("--chunks", type=Path, default=Path("data/processed/chunks.jsonl"))
     parser.add_argument(
-        "--index", type=Path, default=Path("data/processed/consommation_vectors.npz")
+        "--manifest", type=Path, default=Path("data/processed/all_codes_manifest.json")
+    )
+    parser.add_argument(
+        "--code-chunks-dir", type=Path, default=Path("data/processed/all_codes_by_code")
+    )
+    parser.add_argument("--index-dir", type=Path, default=Path("data/processed/all_codes_vectors"))
+    parser.add_argument(
+        "--profile-index",
+        type=Path,
+        default=Path("data/processed/all_codes_profile_vectors.npz"),
     )
     parser.add_argument("--model", default=None)
+    parser.add_argument("--code", help="Restrict retrieval to one exact code title")
     parser.add_argument(
         "--base-url",
         default=None,
@@ -30,22 +40,25 @@ def main() -> None:
     args = parser.parse_args()
 
     settings = get_settings()
-    uses_chat_endpoint = args.base_url is None and settings.embedding_base_url is None
     embedding_api_key = (
-        settings.embedding_api_key.get_secret_value()
-        if settings.embedding_api_key
-        else settings.llm_api_key.get_secret_value()
-        if uses_chat_endpoint
-        else None
+        settings.embedding_api_key.get_secret_value() if settings.embedding_api_key else None
     )
-    retriever = load_retriever(
-        args.chunks,
-        args.index,
+    code_router = load_code_router(
+        args.manifest,
+        args.profile_index,
+        args.code_chunks_dir,
+        args.index_dir,
         model_name=args.model or settings.embedding_model or DEFAULT_EMBEDDING_MODEL,
         base_url=args.base_url or settings.embedding_base_url or settings.llm_base_url,
         timeout_s=settings.embedding_timeout_s,
         api_key=embedding_api_key,
     )
+    route, retriever = code_router.select(args.question, code_title=args.code)
+    if route.similarity is None:
+        print(f"Code sélectionné : {route.code_title}")
+    else:
+        print(f"Code identifié par BGE-M3 : {route.code_title} (similarité={route.similarity:.3f})")
+
     if args.answer:
         from ..llm import make_client
 
@@ -55,6 +68,7 @@ def main() -> None:
             client=make_client(settings),
             settings=settings,
             top_k=args.top_k,
+            code_title=route.code_title,
             as_of=args.as_of,
         )
         print(response.answer)
@@ -65,7 +79,7 @@ def main() -> None:
     hits = retriever.retrieve(
         args.question,
         top_k=args.top_k,
-        code_title="Code de la consommation",
+        code_title=route.code_title,
         as_of=args.as_of,
     )
     if not hits:

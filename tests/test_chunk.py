@@ -1,6 +1,7 @@
+import json
 from datetime import date
 
-from legal_assistant256.RAG.chunk import chunk_article
+from legal_assistant256.RAG.chunk import chunk_article, chunk_corpus
 from legal_assistant256.RAG.parse import Article
 
 
@@ -50,3 +51,37 @@ def test_annexes_are_not_indexed():
     a = art("FICHE D'INFORMATION STANDARDISÉE ...")
     a.num = "Annexe à l'article R313-4"
     assert chunk_article(a) == []
+
+
+def test_chunk_corpus_writes_per_code_shards_and_profiles(tmp_path):
+    source = tmp_path / "articles.jsonl"
+    combined = tmp_path / "chunks.jsonl"
+    code_dir = tmp_path / "by_code"
+    manifest_path = tmp_path / "manifest.json"
+    articles = [
+        art("Le délai est de quatorze jours.").model_copy(
+            update={"id": "LEGIARTI1", "code_id": "LEGITEXT111", "code_title": "Code civil"}
+        ),
+        art("Le consommateur peut se rétracter.").model_copy(
+            update={
+                "id": "LEGIARTI2",
+                "code_id": "LEGITEXT222",
+                "code_title": "Code de la consommation",
+            }
+        ),
+    ]
+    source.write_text(
+        "".join(article.model_dump_json() + "\n" for article in articles),
+        encoding="utf-8",
+    )
+
+    count = chunk_corpus(source, combined, code_dir, manifest_path)
+
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    assert count == 2
+    assert len(combined.read_text(encoding="utf-8").splitlines()) == 2
+    assert len((code_dir / "LEGITEXT111.jsonl").read_text(encoding="utf-8").splitlines()) == 1
+    assert len((code_dir / "LEGITEXT222.jsonl").read_text(encoding="utf-8").splitlines()) == 1
+    profiles = {item["code_id"]: item for item in manifest["codes"]}
+    assert profiles["LEGITEXT111"]["profile_text"].startswith("Code civil\n")
+    assert profiles["LEGITEXT222"]["chunk_count"] == 1

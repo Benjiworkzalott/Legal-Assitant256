@@ -115,7 +115,7 @@ def _save_cached_vectors(
     temporary_path.replace(index_path)
 
 
-class HybridRetriever:
+class DenseRetriever:
     def __init__(
         self,
         chunks: Sequence[Chunk],
@@ -145,7 +145,6 @@ class HybridRetriever:
         self.min_similarity = min_similarity
         self.embedding_model = embedding_model
         self.embedding_digest = embedding_digest
-        self.bm25 = BM25Index(chunks)
 
     def retrieve(
         self,
@@ -180,26 +179,9 @@ class HybridRetriever:
             raise ValueError("Query embedding must not be a zero vector")
         similarities = self.embeddings @ (query_vector / query_norm)
 
-        lexical_scores = self.bm25.scores(query, eligible)
-        dense_order = sorted(eligible, key=lambda i: (-similarities[i], self.chunks[i].id))
-        lexical_order = sorted(
-            (i for i in eligible if lexical_scores[i] > 0),
-            key=lambda i: (-lexical_scores[i], self.chunks[i].id),
-        )
-
-        fused_scores: dict[int, float] = {}
-        for rank, index in enumerate(dense_order, start=1):
-            fused_scores[index] = 1 / (60 + rank)
-        for rank, index in enumerate(lexical_order, start=1):
-            fused_scores[index] = fused_scores.get(index, 0) + 1 / (60 + rank)
-
         ranked = sorted(
             eligible,
-            key=lambda i: (
-                -fused_scores[i],
-                -similarities[i],
-                self.chunks[i].id,
-            ),
+            key=lambda i: (-similarities[i], self.chunks[i].id),
         )
         hits: list[SearchHit] = []
         for index in ranked:
@@ -211,7 +193,7 @@ class HybridRetriever:
                 SearchHit(
                     chunk=chunk,
                     similarity=similarity,
-                    score=fused_scores[index],
+                    score=similarity,
                 )
             )
             if len(hits) == top_k:
@@ -228,7 +210,7 @@ def load_retriever(
     api_key: str | None = None,
     min_similarity: float = 0.35,
     batch_size: int = 32,
-) -> HybridRetriever:
+) -> DenseRetriever:
     from .embeddings import OllamaEmbeddings
 
     chunks = load_chunks(chunks_path)
@@ -248,7 +230,7 @@ def load_retriever(
     def encode_query(query: str) -> np.ndarray:
         return model.embed_query(query)
 
-    return HybridRetriever(
+    return DenseRetriever(
         chunks,
         vectors,
         encode_query,
@@ -261,24 +243,67 @@ def load_retriever(
 def main() -> None:
     import argparse
 
-    parser = argparse.ArgumentParser(description="Build/reuse the local legal RAG index")
-    parser.add_argument("--chunks", type=Path, default=Path("data/processed/chunks.jsonl"))
+    parser = argparse.ArgumentParser(
+        description="Build/reuse per-code legal RAG indexes with Ollama"
+    )
+    targets = parser.add_mutually_exclusive_group(required=True)
+    targets.add_argument("--code", help="Build one index using its exact DILA code title")
+    targets.add_argument("--all", action="store_true", help="Build indexes for every code")
     parser.add_argument(
-        "--index", type=Path, default=Path("data/processed/consommation_vectors.npz")
+        "--manifest", type=Path, default=Path("data/processed/all_codes_manifest.json")
     )
-    parser.add_argument("--model", default=DEFAULT_EMBEDDING_MODEL)
-    parser.add_argument("--base-url", default="http://localhost:11434")
+    parser.add_argument(
+        "--code-chunks-dir", type=Path, default=Path("data/processed/all_codes_by_code")
+    )
+    parser.add_argument("--index-dir", type=Path, default=Path("data/processed/all_codes_vectors"))
+    parser.add_argument(
+        "--profile-index",
+        type=Path,
+        default=Path("data/processed/all_codes_profile_vectors.npz"),
+    )
+    parser.add_argument("--model", default=None)
+    parser.add_argument("--base-url", default=None)
     args = parser.parse_args()
-    retriever = load_retriever(
-        args.chunks,
-        args.index,
-        model_name=args.model,
-        base_url=args.base_url,
+
+    from ..settings import get_settings
+    from .code_router import CodeRoute, load_code_retriever, load_code_router
+
+    settings = get_settings()
+    embedding_api_key = (
+        settings.embedding_api_key.get_secret_value() if settings.embedding_api_key else None
     )
-    print(
-        f"Indexed {len(retriever.chunks)} chunks with {retriever.embedding_model}"
-        f"@{retriever.embedding_digest}"
+    model_name = args.model or settings.embedding_model or DEFAULT_EMBEDDING_MODEL
+    base_url = args.base_url or settings.embedding_base_url or settings.llm_base_url
+    router = load_code_router(
+        args.manifest,
+        args.profile_index,
+        args.code_chunks_dir,
+        args.index_dir,
+        model_name=model_name,
+        base_url=base_url,
+        timeout_s=settings.embedding_timeout_s,
+        api_key=embedding_api_key,
     )
+    if args.code:
+        routes = [router.route_by_title(args.code)]
+    else:
+        routes = [
+            CodeRoute(profile.code_id, profile.code_title, None) for profile in router.profiles
+        ]
+    for route in routes:
+        retriever = load_code_retriever(
+            route,
+            args.code_chunks_dir,
+            args.index_dir,
+            model_name=model_name,
+            base_url=base_url,
+            timeout_s=settings.embedding_timeout_s,
+            api_key=embedding_api_key,
+        )
+        print(
+            f"Indexed {len(retriever.chunks)} chunks for {route.code_title}"
+            f" with {retriever.embedding_model}@{retriever.embedding_digest}"
+        )
 
 
 if __name__ == "__main__":

@@ -91,10 +91,14 @@ class OllamaEmbeddings:
         vectors: list[list[float]] = []
         for start in range(0, len(texts), batch_size):
             batch = list(texts[start : start + batch_size])
-            response = self._request_json(
-                "/api/embed",
-                {"model": self.model, "input": batch},
-            )
+            try:
+                response = self._request_json(
+                    "/api/embed",
+                    {"model": self.model, "input": batch},
+                )
+            except RuntimeError as exc:
+                end = start + len(batch)
+                raise RuntimeError(f"Embedding inputs {start}:{end} failed: {exc}") from exc
             embeddings = response.get("embeddings")
             if not isinstance(embeddings, list) or len(embeddings) != len(batch):
                 raise ValueError(

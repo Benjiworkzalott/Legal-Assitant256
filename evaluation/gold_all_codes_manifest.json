@@ -1,0 +1,376 @@
+{
+  "dataset": "/home/benji/Documents/Personnal/Legal-Assitant256/evaluation/gold_all_codes.jsonl",
+  "questions": 1132,
+  "codes": 72,
+  "target_articles": 283,
+  "source_snapshot": "2026-11-08",
+  "selected_as_of": "2027-01-01",
+  "generation_prompt_version": "gold-question-v1",
+  "generation_prompt_sha256": "b44041493cc1cf62613b81e73c284bb673b7de74163310206e2c2b142b68ace4",
+  "generation_model": "gpt-oss:latest",
+  "source_articles_sha256": "cbb7fd023d7973542b68506f6b39225601e0b0a288a1cf3367c657b30a6b914f",
+  "code_manifest_sha256": "6f29f24e6a78945d99b253f5ce4ce7caf653bddfe031e35f94e4d7077f61534d",
+  "per_code": {
+    "LEGITEXT000005634379": {
+      "code_title": "Code de commerce",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006069414": {
+      "code_title": "Code de la propriété intellectuelle",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006069565": {
+      "code_title": "Code de la consommation",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006069568": {
+      "code_title": "Code général des impôts, annexe I",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006069569": {
+      "code_title": "Code général des impôts, annexe II",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006069574": {
+      "code_title": "Code général des impôts, annexe III",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006069576": {
+      "code_title": "Code général des impôts, annexe IV",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006069577": {
+      "code_title": "Code général des impôts",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006069583": {
+      "code_title": "Livre des procédures fiscales",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006070158": {
+      "code_title": "Code de l'entrée et du séjour des étrangers et du droit d'asile",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006070162": {
+      "code_title": "Code des communes",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006070208": {
+      "code_title": "Code du domaine de l'Etat",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006070239": {
+      "code_title": "Code électoral",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006070249": {
+      "code_title": "Code des juridictions financières",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006070299": {
+      "code_title": "Code général de la propriété des personnes publiques",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006070300": {
+      "code_title": "Code des communes de la Nouvelle-Calédonie",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006070302": {
+      "code_title": "Code des pensions civiles et militaires de retraite",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006070633": {
+      "code_title": "Code général des collectivités territoriales",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006070666": {
+      "code_title": "Code des instruments monétaires et des médailles",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006070667": {
+      "code_title": "Code de la voirie routière",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006070716": {
+      "code_title": "Code de procédure civile",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006070719": {
+      "code_title": "Code pénal",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006070721": {
+      "code_title": "Code civil",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006070933": {
+      "code_title": "Code de justice administrative",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006070987": {
+      "code_title": "Code des postes et des communications électroniques",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006071154": {
+      "code_title": "Code de procédure pénale",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006071164": {
+      "code_title": "Code de l'organisation judiciaire",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006071188": {
+      "code_title": "Code disciplinaire et pénal de la marine marchande",
+      "questions": 4,
+      "target_articles": 1
+    },
+    "LEGITEXT000006071190": {
+      "code_title": "Code de la recherche",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006071191": {
+      "code_title": "Code de l'éducation",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006071307": {
+      "code_title": "Code de la défense",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006071318": {
+      "code_title": "Code du sport",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006071335": {
+      "code_title": "Code du service national",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006071360": {
+      "code_title": "Code de justice militaire (nouveau)",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006071366": {
+      "code_title": "Code rural (ancien)",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006071570": {
+      "code_title": "Code des douanes",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006071785": {
+      "code_title": "Code minier",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006072026": {
+      "code_title": "Code monétaire et financier",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006072050": {
+      "code_title": "Code du travail",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006072051": {
+      "code_title": "Code du travail maritime",
+      "questions": 12,
+      "target_articles": 3
+    },
+    "LEGITEXT000006072637": {
+      "code_title": "Code de la famille et de l'aide sociale",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006072665": {
+      "code_title": "Code de la santé publique",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006073189": {
+      "code_title": "Code de la sécurité sociale",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006073984": {
+      "code_title": "Code des assurances",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006074066": {
+      "code_title": "Code des pensions de retraite des marins français du commerce, de pêche ou de plaisance",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006074067": {
+      "code_title": "Code de la mutualité",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006074069": {
+      "code_title": "Code de l'action sociale et des familles",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006074073": {
+      "code_title": "Code du tourisme",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006074075": {
+      "code_title": "Code de l'urbanisme",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006074096": {
+      "code_title": "Code de la construction et de l'habitation",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006074220": {
+      "code_title": "Code de l'environnement",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006074224": {
+      "code_title": "Code de l'expropriation pour cause d'utilité publique",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006074228": {
+      "code_title": "Code de la route",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006074232": {
+      "code_title": "Code de déontologie des architectes",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006074233": {
+      "code_title": "Code des ports maritimes",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006074234": {
+      "code_title": "Code de l'aviation civile",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006074235": {
+      "code_title": "Code du domaine de l'Etat et des collectivités publiques applicable à la collectivité territoriale de Mayotte",
+      "questions": 12,
+      "target_articles": 3
+    },
+    "LEGITEXT000006074236": {
+      "code_title": "Code du patrimoine",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000006075116": {
+      "code_title": "Code de l'artisanat",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000020908868": {
+      "code_title": "Code du cinéma et de l'image animée",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000023086525": {
+      "code_title": "Code des transports",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000023501962": {
+      "code_title": "Code minier (nouveau)",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000023983208": {
+      "code_title": "Code de l'énergie",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000025024948": {
+      "code_title": "Code des procédures civiles d'exécution",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000025244092": {
+      "code_title": "Code forestier (nouveau)",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000025503132": {
+      "code_title": "Code de la sécurité intérieure",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000031366350": {
+      "code_title": "Code des relations entre le public et l'administration",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000037701019": {
+      "code_title": "Code de la commande publique",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000039086952": {
+      "code_title": "Code de la justice pénale des mineurs",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000044416551": {
+      "code_title": "Code général de la fonction publique",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000044595989": {
+      "code_title": "Code des impositions sur les biens et services",
+      "questions": 16,
+      "target_articles": 4
+    },
+    "LEGITEXT000045476241": {
+      "code_title": "Code pénitentiaire",
+      "questions": 16,
+      "target_articles": 4
+    }
+  },
+  "human_reviewed": false
+}

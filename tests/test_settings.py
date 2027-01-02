@@ -9,11 +9,13 @@ def test_loads_from_env(monkeypatch):
     monkeypatch.setenv("LEGAL_LLM_BASE_URL", "https://example.test/v1")
     monkeypatch.setenv("LEGAL_EMBEDDING_MODEL", "bge-m3:latest")
     monkeypatch.setenv("LEGAL_EMBEDDING_BASE_URL", "https://embeddings.test")
+    monkeypatch.setenv("LEGAL_EMBEDDING_API_KEY", "embedding-secret")
     s = Settings(_env_file=None)  # ignore your real .env
     assert s.llm_model == "gpt-oss:20b"
     assert s.llm_base_url == "https://example.test/v1"
     assert s.embedding_model == "bge-m3:latest"
     assert s.embedding_base_url == "https://embeddings.test"
+    assert s.embedding_api_key.get_secret_value() == "embedding-secret"
 
 
 def test_embedding_defaults_to_ollama_model(monkeypatch):
@@ -35,4 +37,7 @@ def test_model_is_required(monkeypatch):
 def test_api_key_not_leaked_in_repr(monkeypatch):
     monkeypatch.setenv("LEGAL_LLM_MODEL", "m")
     monkeypatch.setenv("LEGAL_LLM_API_KEY", "sk-secret")
-    assert "sk-secret" not in repr(Settings(_env_file=None))
+    monkeypatch.setenv("LEGAL_EMBEDDING_API_KEY", "embedding-secret")
+    representation = repr(Settings(_env_file=None))
+    assert "sk-secret" not in representation
+    assert "embedding-secret" not in representation

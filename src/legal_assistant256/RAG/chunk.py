@@ -1,5 +1,8 @@
 import argparse
+import json
 import re
+from collections import Counter
+from contextlib import ExitStack
 from datetime import date
 from pathlib import Path
 
@@ -72,17 +75,99 @@ def chunk_article(a: Article, max_chars: int = 3000) -> list[Chunk]:
     return out
 
 
+def chunk_corpus(
+    src: Path,
+    out: Path,
+    per_code_dir: Path,
+    manifest_path: Path,
+    max_chars: int = 3000,
+) -> int:
+    per_code_dir.mkdir(parents=True, exist_ok=True)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    entries: dict[str, dict] = {}
+    section_counts: dict[str, Counter[str]] = {}
+    writers = {}
+    total = 0
+
+    with ExitStack() as stack:
+        source = stack.enter_context(src.open(encoding="utf-8"))
+        combined_output = stack.enter_context(out.open("w", encoding="utf-8"))
+        for line in source:
+            if not line.strip():
+                continue
+            article = Article.model_validate_json(line)
+            if not re.fullmatch(r"LEGITEXT\d+", article.code_id):
+                raise ValueError(f"Unexpected DILA code ID: {article.code_id!r}")
+
+            entry = entries.setdefault(
+                article.code_id,
+                {
+                    "code_id": article.code_id,
+                    "code_title": article.code_title,
+                    "chunk_file": f"{article.code_id}.jsonl",
+                    "chunk_count": 0,
+                },
+            )
+            if entry["code_title"] != article.code_title:
+                raise ValueError(
+                    f"Conflicting code titles for {article.code_id}: "
+                    f"{entry['code_title']!r} and {article.code_title!r}"
+                )
+            section_counts.setdefault(article.code_id, Counter())
+            if article.code_id not in writers:
+                code_path = per_code_dir / entry["chunk_file"]
+                writers[article.code_id] = stack.enter_context(
+                    code_path.open("w", encoding="utf-8")
+                )
+
+            for chunk in chunk_article(article, max_chars):
+                serialized = chunk.model_dump_json() + "\n"
+                combined_output.write(serialized)
+                writers[article.code_id].write(serialized)
+                entry["chunk_count"] += 1
+                total += 1
+                if chunk.section:
+                    section_counts[article.code_id][chunk.section] += 1
+
+    manifest = []
+    for code_id in sorted(entries):
+        entry = entries[code_id]
+        if entry["chunk_count"] == 0:
+            continue
+        common_sections = sorted(
+            section_counts[code_id].items(),
+            key=lambda section: (-section[1], section[0]),
+        )[:32]
+        profile_text = "\n".join(
+            [entry["code_title"], *(section for section, _ in common_sections)]
+        )
+        manifest.append({**entry, "profile_text": profile_text})
+    if not manifest:
+        raise ValueError(f"No chunks were produced from {src}")
+
+    manifest_path.parent.mkdir(parents=True, exist_ok=True)
+    temporary_path = manifest_path.with_name(f"{manifest_path.stem}.tmp")
+    temporary_path.write_text(
+        json.dumps({"codes": manifest}, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    temporary_path.replace(manifest_path)
+    return total
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("--src", type=Path, default=Path("data/processed/consommation.jsonl"))
-    p.add_argument("--out", type=Path, default=Path("data/processed/chunks.jsonl"))
+    p.add_argument("--src", type=Path, default=Path("data/processed/all_codes_articles.jsonl"))
+    p.add_argument("--out", type=Path, default=Path("data/processed/all_codes_chunks.jsonl"))
+    p.add_argument("--per-code-dir", type=Path, default=Path("data/processed/all_codes_by_code"))
+    p.add_argument("--manifest", type=Path, default=Path("data/processed/all_codes_manifest.json"))
     p.add_argument("--max-chars", type=int, default=3000)
     args = p.parse_args()
-    n = 0
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    with args.out.open("w", encoding="utf-8") as fh:
-        for line in args.src.read_text(encoding="utf-8").splitlines():
-            for c in chunk_article(Article.model_validate_json(line), args.max_chars):
-                fh.write(c.model_dump_json() + "\n")
-                n += 1
-    print("chunks:", n)
+    count = chunk_corpus(
+        args.src,
+        args.out,
+        args.per_code_dir,
+        args.manifest,
+        args.max_chars,
+    )
+    print("chunks:", count)

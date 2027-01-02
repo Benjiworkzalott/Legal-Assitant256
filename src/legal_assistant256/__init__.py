@@ -1,13 +1,1 @@
-"""models/gemini-2.5-flash-native-audio-preview-09-2025
-models/gemini-2.5-flash-native-audio-preview-12-2025
-models/gemini-3.1-flash-live-preview
-models/gemini-3.8-live
-models/gemini-3.8-live-extended-thinking
-models/gemini-4-live
-models/genie-4
-models/gemini-robotics-er-2-streaming-preview
-models/gemini-3.5-live-translate-preview
-models/gemini-4-live-translate
-models/gemini-transcribe-live-1
-models/gemini-decision-1
-models/gemini-decision-2"""
+"""French legal information assistant."""

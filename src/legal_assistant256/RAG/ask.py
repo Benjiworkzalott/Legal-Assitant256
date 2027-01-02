@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field, model_validator
 from ..llm import complete_structured
 from ..settings import Settings
 from .chunk import Chunk
-from .retrieve import HybridRetriever, SearchHit
+from .retrieve import DenseRetriever, SearchHit
 
 NO_SOURCE_MESSAGE = "Je n’ai trouvé aucune source juridique suffisamment fiable pour répondre."
 INSUFFICIENT_SOURCE_MESSAGE = (
@@ -70,12 +70,12 @@ def _format_claims(claims: list[GroundedClaim], by_article: dict[str, SearchHit]
 
 def ask_question(
     question: str,
-    retriever: HybridRetriever,
+    retriever: DenseRetriever,
     client: OpenAI,
     settings: Settings,
     prompt_path: Path = DEFAULT_PROMPT_PATH,
     top_k: int = 5,
-    code_title: str | None = "Code de la consommation",
+    code_title: str | None = None,
     as_of: date | None = None,
 ) -> AskResponse:
     question = question.strip()
